@@ -1,0 +1,18 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-12-03",
+    "pl": {
+      "gm": [
+        "Synchronizacja z HUB-em graczy przeniesiona z systemu Fallout: Equestria do osobnego modułu. Adres HUB-a i klucz przenoszą się same."
+      ],
+      "players": []
+    },
+    "en": {
+      "gm": [
+        "Player hub sync moved out of the Fallout: Equestria system into its own module. The hub address and key move over by themselves."
+      ],
+      "players": []
+    }
+  }
+]

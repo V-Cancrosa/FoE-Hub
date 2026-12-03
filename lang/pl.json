@@ -1,0 +1,11 @@
+{
+  "FOEHUB": {
+    "Settings": {
+      "Url": { "Name": "HUB graczy: adres", "Hint": "Adres Twojego HUB-a graczy (np. https://example.workers.dev). Gdy jest wpisany, przeglądarka MG wysyła tam karty postaci po każdej zmianie. Pusty — wyłączone." },
+      "Token": { "Name": "HUB graczy: klucz synchronizacji (tylko MG)", "Hint": "Klucz, którego oczekuje HUB. Zapisany tylko w tej przeglądarce — wpisuje go MG, gracze zostawiają puste." }
+    },
+    "OldSystem": "FoE-Hub: system Fallout: Equestria ma jeszcze własną synchronizację z HUB-em. Zaktualizuj system — do tego czasu FoE-Hub czeka.",
+    "Migrated": "FoE-Hub: adres HUB-a graczy przeniesiony z ustawień Fallout: Equestria.",
+    "SyncFailed": "HUB graczy: nie udało się wysłać kart postaci ({error})."
+  }
+}

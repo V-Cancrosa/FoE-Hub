@@ -1,0 +1,38 @@
+# FoE-Hub
+
+Moduł Foundry VTT dla systemu **Fallout: Equestria** (`foe-rpg`). Wysyła karty postaci i listę osób obecnych
+w świecie do Twojego własnego **HUB-a graczy** — strony drużyny poza Foundry.
+
+*A Foundry VTT module for the Fallout: Equestria system: sends character sheets and who is online to your own player
+hub (a team page outside Foundry).*
+
+## Instalacja
+
+W Foundry: **Dodatki → Zainstaluj moduł → Adres manifestu**:
+
+```
+https://github.com/V-Cancrosa/FoE-Hub/releases/latest/download/module.json
+```
+
+Wymaga systemu Fallout: Equestria 0.93.0 lub nowszego (wcześniejsze wersje miały tę synchronizację wbudowaną).
+
+## Ustawienia
+
+- **HUB graczy: adres** (świat) — np. `https://example.workers.dev`. Pusty — wyłączone.
+- **HUB graczy: klucz synchronizacji** (tylko ta przeglądarka) — wpisuje go MG; gracze zostawiają puste.
+
+Po przejściu z systemu adres i klucz przenoszą się same z dawnych ustawień Fallout: Equestria.
+
+## Jak to działa
+
+- Po każdej zmianie postaci (typ „character”) przeglądarka aktywnego MG zbiera zmiany przez 3 sekundy i wysyła
+  migawki: `POST {adres}/api/foundry/postacie`, nagłówek `Authorization: Bearer {klucz}`,
+  treść `{ world, characters: [...] }`. Migawka zawiera wartości policzone tak, jak widać je na karcie (atrybuty,
+  umiejętności, rany, zasoby, ekwipunek, wygląd karty) — bez identyfikatorów użytkowników Foundry.
+- Obecność: co minutę i przy wejściu/wyjściu jedna przeglądarka wysyła listę obecnych:
+  `POST {adres}/api/foundry/obecnosc`. Klucz obecności to HMAC-SHA256(klucz, "obecnosc") — pozwala tylko zgłaszać
+  obecność, nie zdradza klucza synchronizacji.
+
+## Licencja
+
+MIT

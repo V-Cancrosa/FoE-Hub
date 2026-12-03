@@ -1,0 +1,11 @@
+{
+  "FOEHUB": {
+    "Settings": {
+      "Url": { "Name": "Player hub: address", "Hint": "Address of your player hub (e.g. https://example.workers.dev). When set, the GM's browser sends character sheets there after every change. Empty — off." },
+      "Token": { "Name": "Player hub: sync key (GM only)", "Hint": "The key the hub expects. Stored only in this browser — the GM fills it in, players leave it empty." }
+    },
+    "OldSystem": "FoE-Hub: your Fallout: Equestria system still has its own hub sync. Update the system — until then FoE-Hub stays idle.",
+    "Migrated": "FoE-Hub: the player hub address was moved over from the Fallout: Equestria settings.",
+    "SyncFailed": "Player hub: could not send the character sheets ({error})."
+  }
+}

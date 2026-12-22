@@ -1,5 +1,11 @@
 # FoE-Hub
 
+![FoE-Hub](assets/media/cover.png)
+
+> **EN:** Across the Equestrian Wasteland, a signal still travels. From scattered terminals to a familiar crossroads, names, records and signs of life find their way home. The world may be broken, but the network keeps the company connected.
+>
+> **PL:** Przez Equestriańskie Pustkowia wciąż płynie sygnał. Z rozproszonych terminali ku znajomym Rozdrożom trafiają imiona, kartoteki i oznaki życia. Świat może być w ruinie, lecz sieć nadal łączy drużynę.
+
 Moduł Foundry VTT dla systemu **Fallout: Equestria** (`foe-rpg`). Wysyła karty postaci i listę osób obecnych
 w świecie do Twojego własnego **HUB-a graczy** — strony drużyny poza Foundry.
 

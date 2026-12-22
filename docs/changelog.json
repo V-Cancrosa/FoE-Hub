@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.0.1",
+    "date": "2026-12-22",
+    "pl": {
+      "gm": [
+        "Nowy baner, ikona i diegetyczny opis modułu. Bez zmian synchronizacji."
+      ],
+      "players": []
+    },
+    "en": {
+      "gm": [
+        "New cover, icon and in-world description. No changes to sync behavior."
+      ],
+      "players": []
+    }
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-03",
     "pl": {

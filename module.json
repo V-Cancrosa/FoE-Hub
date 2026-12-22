@@ -1,8 +1,8 @@
 {
   "id": "foe-hub",
   "title": "FoE-Hub",
-  "description": "Sends Fallout: Equestria character sheets and who is online to your own player hub (a team page outside Foundry). For the Fallout: Equestria system (foe-rpg).",
-  "version": "1.0.0",
+  "description": "<p><em>Across the Equestrian Wasteland, a signal still travels. From scattered terminals to a familiar crossroads, names, records and signs of life find their way home. The world may be broken, but the network keeps the company connected.</em></p><p>Sends Fallout: Equestria character sheets and who is online to your own player hub (a team page outside Foundry). For the Fallout: Equestria system (foe-rpg).</p>",
+  "version": "1.0.1",
   "authors": [
     {
       "name": "V-Cancrosa"
@@ -45,5 +45,16 @@
   "readme": "https://github.com/V-Cancrosa/FoE-Hub#readme",
   "bugs": "https://github.com/V-Cancrosa/FoE-Hub/issues",
   "changelog": "https://github.com/V-Cancrosa/FoE-Hub/blob/main/docs/changelog.json",
-  "license": "LICENSE"
+  "license": "LICENSE",
+  "media": [
+    {
+      "type": "cover",
+      "url": "https://raw.githubusercontent.com/V-Cancrosa/FoE-Hub/main/assets/media/cover.png",
+      "caption": "FoE-Hub"
+    },
+    {
+      "type": "icon",
+      "url": "https://raw.githubusercontent.com/V-Cancrosa/FoE-Hub/main/assets/media/icon.png"
+    }
+  ]
 }

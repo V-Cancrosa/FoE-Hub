@@ -39,6 +39,14 @@ Po przejściu z systemu adres i klucz przenoszą się same z dawnych ustawień F
   `POST {adres}/api/foundry/obecnosc`. Klucz obecności to HMAC-SHA256(klucz, "obecnosc") — pozwala tylko zgłaszać
   obecność, nie zdradza klucza synchronizacji.
 
+## Zgodność i ponowna synchronizacja
+
+Po uruchomieniu świata moduł pobiera funkcje odczytu karty z `game.foe.api.v1`. Starszy system nadal może dostarczyć je przez dotychczasowe pliki. Brak obu interfejsów wstrzymuje wysyłkę kart i wyświetla MG ostrzeżenie. Obecność działa osobno.
+
+Wysyłka kart wymaga potwierdzenia przez Foundry, że ten klient jest aktywnym MG. Przy braku aktywnego MG pozostaje jedynie oddzielne raportowanie obecności. W ramach jednego klienta kolejne paczki kart czekają na zakończenie poprzedniego żądania. Gdy w tym czasie miną trzy sekundy od ostatniej zmiany, przed wysyłką następnej paczki moduł sprawdza rolę na nowo i odczytuje aktualny stan kart.
+
+Po błędzie synchronizacji identyfikatory pozostają w pamięci do następnej zmiany postaci. Moduł wtedy buduje aktualne migawki. Zamknięcie przeglądarki czyści kolejkę. Przy starcie świata moduł ponownie zbiera wszystkie postacie. Nie wykonuje automatycznych prób w pętli.
+
 ## Licencja
 
 MIT

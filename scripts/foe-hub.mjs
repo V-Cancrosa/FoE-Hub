@@ -25,6 +25,8 @@ const DELAY = 3000;
 const PRESENCE_EVERY = 60000;
 const pending = new Set();
 let timer = null;
+let sending = false;
+let waiting = false;
 let warned = false;
 
 const L = (key, data) => (data ? game.i18n.format(`FOEHUB.${key}`, data) : game.i18n.localize(`FOEHUB.${key}`));
@@ -74,23 +76,23 @@ async function migrate() {
       const token = storedString(localStorage.getItem(`${SYS}.hubToken`));
       if (token) await game.settings.set(M, "hubToken", token);
     }
-    if (!game.user.isGM || get("migrated")) return;
+    if (!activeGm() || get("migrated")) return;
     if (!get("hubUrl")) {
       const old = game.settings.storage.get("world")?.getSetting?.(`${SYS}.hubUrl`);
       const url = storedString(old?._source?.value ?? old?.value);
-      if (url) {
+      if (url && activeGm()) {
         await game.settings.set(M, "hubUrl", url);
         ui.notifications.info(L("Migrated"));
       }
     }
-    await game.settings.set(M, "migrated", true);
+    if (activeGm()) await game.settings.set(M, "migrated", true);
   } catch (err) {
     console.warn(`${M} | moving settings from the system failed`, err);
   }
 }
 
 const isPc = actor => actor?.type === "character";
-const activeGm = () => game.user?.isGM && (game.users?.activeGM ? game.users.activeGM.isSelf : true);
+const activeGm = () => game.user?.isGM && game.users?.activeGM?.isSelf === true;
 
 function queue(actor) {
   if (!isPc(actor) || !activeGm()) return;
@@ -100,8 +102,23 @@ function queue(actor) {
 }
 
 async function flush() {
-  // The active GM can change during the debounce interval.
-  if (!activeGm()) { pending.clear(); return; }
+  timer = null;
+  // The active GM can change during the debounce interval or while an earlier request is running.
+  if (!activeGm()) { pending.clear(); waiting = false; return; }
+  if (sending) { waiting = true; return; }
+  sending = true;
+  try {
+    await sendPending();
+  } finally {
+    sending = false;
+    // Only a new event whose timer has expired can request another batch.
+    const due = waiting && timer === null && pending.size > 0;
+    waiting = false;
+    if (due) await flush();
+  }
+}
+
+async function sendPending() {
   const base = hubBase(get("hubUrl"));
   const token = String(get("hubToken") ?? "").trim();
   const ids = [...pending];
@@ -132,10 +149,10 @@ async function flush() {
 const reporter = () => game.users?.activeGM ?? game.users?.filter(u => u.active).sort((a, b) => a.id.localeCompare(b.id))[0];
 
 function startPresence() {
-  if (game.user?.isGM) {
+  if (activeGm()) {
     const token = String(get("hubToken") ?? "").trim();
     if (token) presenceKeyFrom(token).then(k => {
-      if (k !== get("hubPresenceKey")) return game.settings.set(M, "hubPresenceKey", k);
+      if (activeGm() && k !== get("hubPresenceKey")) return game.settings.set(M, "hubPresenceKey", k);
     }).catch(err => console.warn(`${M} | presence key`, err));
   }
   Hooks.on("userConnected", () => setTimeout(reportPresence, 1000));

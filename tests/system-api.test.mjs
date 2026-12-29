@@ -112,3 +112,70 @@ test("a failed batch retains IDs until the next change, then rebuilds current sn
   await flush();
   assert.deepEqual(posts[2].characters.map(c => c.id), ["b"]);
 });
+
+test("no active GM means no send, even if the previous reporter is still a GM", async t => {
+  const { actor, hooks, posts, timers, flush } = await start(t);
+  hooks.updateActor(actor);
+  game.users.activeGM = null;
+  await flush();
+  assert.equal(posts.length, 0);
+  hooks.updateActor(actor);
+  assert.equal([...timers.keys()].some(fn => fn.name === "flush"), false);
+});
+
+test("a slow request cannot finish after a newer sheet from the same client", async t => {
+  const { actor, other, hooks, posts, flush } = await start(t);
+  const post = globalThis.fetch;
+  let resume;
+  const gate = new Promise(resolve => { resume = resolve; });
+  globalThis.fetch = async (...args) => {
+    const res = await post(...args);
+    if (posts.length === 1) await gate;
+    return res;
+  };
+  hooks.updateActor(actor);
+  const first = flush();
+  assert.equal(posts.length, 1);
+  actor.system.level = 2;
+  hooks.updateActor(actor);
+  hooks.updateActor(other);
+  await flush();
+  assert.equal(posts.length, 1);
+  actor.system.level = 3;
+  resume();
+  await first;
+  assert.equal(posts.length, 2);
+  assert.deepEqual(posts.map(p => p.characters.map(c => [c.id, c.level])), [[["a", 1]], [["a", 3], ["b", 1]]]);
+});
+
+test("a GM handover while sending cancels a waiting batch", async t => {
+  const { actor, hooks, posts, flush } = await start(t);
+  const post = globalThis.fetch;
+  let finish;
+  globalThis.fetch = async (...args) => {
+    const result = post(...args);
+    if (posts.length === 1) await new Promise(resolve => { finish = resolve; });
+    return result;
+  };
+  hooks.updateActor(actor);
+  const first = flush();
+  hooks.updateActor(actor);
+  await flush();
+  game.users.activeGM.isSelf = false;
+  finish();
+  await first;
+  assert.equal(posts.length, 1);
+});
+
+test("an offline failure retains IDs without scheduling an automatic retry", async t => {
+  const { actor, other, hooks, posts, timers, flush } = await start(t);
+  const post = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("Offline"); };
+  hooks.updateActor(actor);
+  await flush();
+  assert.equal([...timers.keys()].some(fn => fn.name === "flush"), false);
+  globalThis.fetch = post;
+  hooks.updateActor(other);
+  await flush();
+  assert.deepEqual(posts[0].characters.map(c => c.id), ["a", "b"]);
+});

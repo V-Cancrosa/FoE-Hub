@@ -6,6 +6,7 @@
     },
     "OldSystem": "FoE-Hub: system Fallout: Equestria ma jeszcze własną synchronizację z HUB-em. Zaktualizuj system — do tego czasu FoE-Hub czeka.",
     "Migrated": "FoE-Hub: adres HUB-a graczy przeniesiony z ustawień Fallout: Equestria.",
+    "NoSheetApi": "FoE-Hub nie może odczytać kart z tej wersji systemu. Wysyłka kart została wstrzymana. Obecność działa niezależnie.",
     "SyncFailed": "HUB graczy: nie udało się wysłać kart postaci ({error})."
   }
 }

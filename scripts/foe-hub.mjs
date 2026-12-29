@@ -16,11 +16,9 @@
  * POST {address}/api/foundry/obecnosc with { world, users: [{ name, gm, character: { id, name } | null }] }.
  */
 import { hubBase, presenceKeyFrom, storedString, pick } from "./core.mjs";
-import { ATTRS } from "../../../systems/foe-rpg/module/data.mjs";
-import { skinOf, skinPaint } from "../../../systems/foe-rpg/module/skins.mjs";
-import { taintState } from "../../../systems/foe-rpg/module/taint.mjs";
-import { hitTableFor, tableLocations } from "../../../systems/foe-rpg/module/combat.mjs";
+import { resolveApi } from "./system-api.mjs";
 
+let sheetApi;
 const M = "foe-hub";
 const SYS = "foe-rpg";
 const DELAY = 3000;
@@ -55,6 +53,12 @@ Hooks.once("ready", async () => {
   await migrate();
   startPresence();
   if (!game.user.isGM) return;
+  try {
+    sheetApi = await resolveApi(game.foe?.api?.v1);
+  } catch {
+    ui.notifications.warn(L("NoSheetApi"));
+    return;
+  }
   const actorOf = doc => (isPc(doc) ? doc : isPc(doc?.parent) ? doc.parent : null);
   for (const hook of ["createActor", "updateActor", "createItem", "updateItem", "deleteItem", "updateActiveEffect"]) {
     Hooks.on(hook, doc => queue(actorOf(doc)));
@@ -89,21 +93,23 @@ const isPc = actor => actor?.type === "character";
 const activeGm = () => game.user?.isGM && (game.users?.activeGM ? game.users.activeGM.isSelf : true);
 
 function queue(actor) {
-  if (!actor || !activeGm()) return;
+  if (!isPc(actor) || !activeGm()) return;
   pending.add(actor.id);
   clearTimeout(timer);
   timer = setTimeout(flush, DELAY);
 }
 
 async function flush() {
+  // The active GM can change during the debounce interval.
+  if (!activeGm()) { pending.clear(); return; }
   const base = hubBase(get("hubUrl"));
   const token = String(get("hubToken") ?? "").trim();
   const ids = [...pending];
   pending.clear();
   if (!base || !token || !ids.length) return;
-  const characters = ids.map(id => game.actors.get(id)).filter(isPc).map(snapshot);
-  if (!characters.length) return;
   try {
+    const characters = ids.map(id => game.actors.get(id)).filter(isPc).map(snapshot);
+    if (!characters.length) return;
     const res = await fetch(`${base}/api/foundry/postacie`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -112,6 +118,8 @@ async function flush() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     warned = false;
   } catch (err) {
+    // Retain IDs, never old snapshots or tokens. The next update will read current data.
+    if (activeGm()) for (const id of ids) pending.add(id);
     console.warn(`${M} | sync failed`, err);
     if (!warned) ui.notifications?.warn(L("SyncFailed", { error: err.message }));
     warned = true;
@@ -169,7 +177,7 @@ const plain = html => {
 };
 
 /** Body locations as on the sheet: from the race's hit table, plus wings and horn when they have wounds or DT. */
-function bodyLocations(s) {
+function bodyLocations(s, { tableLocations, hitTableFor }) {
   const locs = tableLocations(hitTableFor(s.race)).filter(k => s.locations[k]);
   for (const k of ["wings", "horn"]) if (!locs.includes(k) && (s.locations[k]?.wounds || s.locations[k]?.dt)) locs.push(k);
   return locs;
@@ -177,6 +185,8 @@ function bodyLocations(s) {
 
 /** A character snapshot: only what the sheet shows (no Foundry user ids). */
 export function snapshot(actor) {
+  const api = sheetApi ?? game.foe?.api?.v1;
+  const { ATTRS, skinOf, skinPaint, taintState } = api;
   const s = actor.system;
   const items = [...actor.items];
   const r = s.resources;
@@ -202,7 +212,7 @@ export function snapshot(actor) {
     skills: Object.fromEntries(Object.entries(s.skills)
       .filter(([, sk]) => sk.known !== false)
       .map(([k, sk]) => [k, { attr: sk.attr, tag: sk.tag, rank: sk.rank, tn: sk.tn }])),
-    locations: Object.fromEntries(bodyLocations(s)
+    locations: Object.fromEntries(bodyLocations(s, api)
       .map(k => [k, s.locations[k]])
       .map(([k, l]) => [k, { wounds: l.wounds, limit: l.limit, status: l.status, dt: l.dtTotal }])),
     derived: {

@@ -6,6 +6,7 @@
     },
     "OldSystem": "FoE-Hub: your Fallout: Equestria system still has its own hub sync. Update the system — until then FoE-Hub stays idle.",
     "Migrated": "FoE-Hub: the player hub address was moved over from the Fallout: Equestria settings.",
+    "NoSheetApi": "FoE-Hub cannot read sheets from this system version. Sheet sync is paused. Presence runs independently.",
     "SyncFailed": "Player hub: could not send the character sheets ({error})."
   }
 }
